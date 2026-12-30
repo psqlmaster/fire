@@ -105,9 +105,9 @@ class Fire:
                     src = src - 1 if src > 0 else src
                 elif r < 0.2:
                     src = src + 1 if src < w - 1 else src
-                # mean decay ~0.47 per half-cell row: flames reach roughly half the screen
-                d = random.random()
-                v = nxt[src] - (0 if d < 0.6 else 1 if d < 0.93 else 2)
+                # mean decay 1.5 per half-cell row: flames stay in the bottom ~25% of a
+                # typical terminal window
+                v = nxt[src] - random.randint(0, 3)
                 row[x] = v if v > 0 else 0
 
 
@@ -189,7 +189,7 @@ def render_half(fire, half):
 
 
 def render_chars(fire, half):
-    g, w = fire.g, fire.w
+    g, w = fire.g[::2], fire.w  # every other sim row: one glyph per terminal cell
     out = ["\x1b[H"]
     for row in g:
         last_fg = None
@@ -225,9 +225,8 @@ def run(fps, chars, wind, half):
             global BG  # noqa: PLW0603
             BG = bg
         cols, rows = winsize(fd)
-        if not chars and half:
-            rows *= 2  # simulation runs at double vertical resolution
-        fire = Fire(cols - 1, rows, wind)
+        sim_rows = rows * 2  # simulation always runs at double vertical resolution,
+        fire = Fire(cols - 1, sim_rows, wind)  # so flame height is the same in all render modes
         last = time.time()
         acc = 0.0
         while True:
@@ -254,7 +253,7 @@ def run(fps, chars, wind, half):
                 elif key == "c":
                     chars = not chars
                     render = pick_render(chars, half)
-                    fire.__init__(cols - 1, rows, wind)
+                    fire.__init__(cols - 1, sim_rows, wind)
                 elif key in "+=":
                     fps = min(fps + 5, 120)
                 elif key in "-_":
@@ -266,12 +265,11 @@ def run(fps, chars, wind, half):
                 continue
             acc = 0.0
             ncols, nrows = winsize(fd)
-            if not chars and half:
-                nrows *= 2
             if (ncols, nrows) != (cols, rows):
                 cols, rows = ncols, nrows
+                sim_rows = rows * 2
                 sys.stdout.write("\x1b[2J")
-                fire = Fire(cols - 1, rows, wind)
+                fire = Fire(cols - 1, sim_rows, wind)
             fire.tick()
             sys.stdout.write(render(fire, half))
             sys.stdout.flush()
@@ -282,8 +280,8 @@ def run(fps, chars, wind, half):
 
 
 def render_coarse(fire, half):
-    """Solid color blocks, one sim row per terminal row (the old look)."""
-    g, w = fire.g, fire.w
+    """Solid color blocks, one pixel per terminal cell; sampled from the 2x sim grid."""
+    g, w = fire.g[::2], fire.w
     out = ["\x1b[H"]
     for row in g:
         last_fg = last_bg = None
