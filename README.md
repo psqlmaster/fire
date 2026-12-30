@@ -1,0 +1,51 @@
+# ASCII fire for the terminal
+
+Doom-style fire rendered with half-block pixels and truecolor. Pure python3 stdlib
+(curses-free): no dependencies, nothing to install.
+
+## Running in kitty
+
+```sh
+kitty --title fire -o hide_window_decorations=no python3 /path/to/fire.py
+```
+
+or just from any kitty session:
+
+```sh
+python3 /path/to/fire.py
+```
+
+## Options
+
+| Flag | What it does |
+|---|---|
+| `--fps 45` | frame rate (default 30, kitty handles 60+ fine) |
+| `--chars` | draw with symbols ` .:-=+~*#%@` instead of color blocks |
+| `--coarse` | one pixel per terminal cell (no half-blocks), bigger and chunkier |
+| `--wind 0.6` | flame lean, from -1 to 1 |
+
+Pixels are half a cell tall by default (half-block `U+2580`, truecolor).
+To make them even smaller, shrink the kitty font: `kitty -o font_size=8 python3 fire.py`.
+
+Examples:
+
+```sh
+python3 fire.py --chars                 # "true" ASCII look
+python3 fire.py --fps 60 --wind -0.5    # fast flames leaning right
+```
+
+## Controls
+
+- `q`, `Esc` or `Ctrl+C` - quit (terminal state is always restored)
+- `c` - toggle symbols/blocks on the fly
+- `+` / `-` - fps
+
+## How it works
+
+At the base there is a per-column fuel map: each tick lights narrow "torches"
+(1..4 columns wide) that fade slowly and diffuse - this produces separate tongues.
+Every cell pulls heat from the row below, loses ~0.5 units on average and rarely
+drifts sideways, so the tongues grow tall. Intensity 0..24 maps to a truecolor
+gradient: dark red -> scarlet -> orange -> gold. The background of empty cells is
+queried from the terminal (OSC 11), so the fire fades into your theme instead of a
+black rectangle.
