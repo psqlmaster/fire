@@ -43,8 +43,8 @@ python3 fire.py --fps 60 --wind -0.5    # fast flames leaning right
 
 At the base there is a per-column fuel map: each tick lights narrow "torches"
 (1..4 columns wide) that fade slowly and diffuse - this produces separate tongues.
-Every cell pulls heat from the row below, loses ~1.5 units on average and rarely
-drifts sideways, so the flames stay in the bottom quarter of the window. Intensity 0..24 maps to a truecolor
+Every cell pulls heat from the row below, loses ~0.5 units on average and rarely
+drifts sideways, so the tongues grow tall. Intensity 0..24 maps to a truecolor
 gradient: dark red -> scarlet -> orange -> gold. The background of empty cells is
 queried from the terminal (OSC 11), so the fire fades into your theme instead of a
 black rectangle.

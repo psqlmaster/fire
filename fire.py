@@ -105,9 +105,9 @@ class Fire:
                     src = src - 1 if src > 0 else src
                 elif r < 0.2:
                     src = src + 1 if src < w - 1 else src
-                # mean decay 1.5 per half-cell row: flames stay in the bottom ~25% of a
-                # typical terminal window
-                v = nxt[src] - random.randint(0, 3)
+                # mean decay ~0.47 per half-cell row: flames reach roughly half the screen
+                d = random.random()
+                v = nxt[src] - (0 if d < 0.6 else 1 if d < 0.93 else 2)
                 row[x] = v if v > 0 else 0
 
 
