@@ -5,16 +5,12 @@
 Doom-style fire rendered with half-block pixels and truecolor. Pure python3 stdlib
 (curses-free): no dependencies, nothing to install.
 
-## Running in kitty
+## Install & run
 
 ```sh
-kitty --title fire -o hide_window_decorations=no python3 /path/to/fire.py
-```
-
-or just from any kitty session:
-
-```sh
-python3 /path/to/fire.py
+git clone https://github.com/psqlmaster/fire.git
+cd fire
+python3 fire.py
 ```
 
 ## Options
@@ -41,6 +37,7 @@ python3 fire.py --fps 60 --wind -0.5    # fast flames leaning right
 - `q`, `Esc` or `Ctrl+C` - quit (terminal state is always restored)
 - `c` - toggle symbols/blocks on the fly
 - `+` / `-` - fps
+- `Left` / `Right` - wind lean, live (left arrow leans flames left, right arrow right)
 
 ## How it works
 

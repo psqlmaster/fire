@@ -2,7 +2,7 @@
 """Doom-style ASCII fire, half-block renderer (2x vertical pixels per cell).
 
 Stdlib only. kitty/truecolor recommended.
-q / Esc - quit, c - toggle chars/blocks, +/- - fps.
+q / Esc - quit, c - toggle chars/blocks, +/- - fps, Left/Right - wind lean.
 """
 import argparse
 import contextlib
@@ -233,11 +233,25 @@ def run(fps, chars, wind, half):
         while True:
             now = time.time()
             timeout = max(0.0, 1.0 / fps - (now - last))
-            if select.select([sys.stdin], [], [], timeout)[0]:
-                key = sys.stdin.read(1)
-                if key in ("q", "\x1b"):
+            if select.select([fd], [], [], timeout)[0]:
+                key = os.read(fd, 1).decode("utf-8", "ignore")
+                if key == "\x1b":
+                    # bare Esc quits; ESC [ <letter> is an arrow sequence
+                    seq = ""
+                    if select.select([fd], [], [], 0.05)[0]:
+                        seq = os.read(fd, 1).decode("utf-8", "ignore")
+                    if seq != "[":
+                        return  # bare Esc (or stray escape): quit
+                    rest = os.read(fd, 1).decode("utf-8", "ignore") if select.select([fd], [], [], 0.05)[0] else ""
+                    if rest == "D":  # left arrow: lean flames to the left
+                        wind = min(1.0, round(wind + 0.1, 2))
+                        fire.wind = wind
+                    elif rest == "C":  # right arrow: lean to the right
+                        wind = max(-1.0, round(wind - 0.1, 2))
+                        fire.wind = wind
+                elif key in ("q", "Q"):
                     return
-                if key == "c":
+                elif key == "c":
                     chars = not chars
                     render = pick_render(chars, half)
                     fire.__init__(cols - 1, rows, wind)
