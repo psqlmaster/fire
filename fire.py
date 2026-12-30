@@ -71,6 +71,12 @@ class Fire:
         self.fuel = new
         return new
 
+    def disp(self, y):
+        """Sideways displacement (cells) of a flame particle at row y under wind."""
+        v = self.wind * (self.h - 1 - y) * 0.18
+        v = max(-10.0, min(10.0, v))
+        return int(v + 0.5) if v >= 0 else -int(-v + 0.5)
+
     def tick(self):
         g, w, h = self.g, self.w, self.h
         # fuel line: bottom row fed by the per-column fuel map
@@ -83,15 +89,22 @@ class Fire:
         for y in range(h - 1):
             nxt = g[y + 1]
             row = g[y]
+            # Deterministic lean: D(y) is the absolute sideways displacement of row y,
+            # so a tongue at base column x0 appears at x0 - D(y): wind>0 leans left.
+            # Per-row delta is D(y)-D(y+1) (0 or ±1), which carries the fraction without state.
+            delta = self.disp(y) - self.disp(y + 1)
             for x in range(w):
-                src = x
+                src = x + delta
+                if src < 0:
+                    src = 0
+                elif src >= w:
+                    src = w - 1
                 r = random.random()
-                bias = self.wind * 0.2  # wind>0 leans flames to the left, <0 to the right
                 # low sideways drift (20% total) so tongues stay narrow and climb higher
-                if r < 0.1 + bias:
-                    src = x - 1 if x > 0 else x
-                elif r < 0.2 - bias:
-                    src = x + 1 if x < w - 1 else x
+                if r < 0.1:
+                    src = src - 1 if src > 0 else src
+                elif r < 0.2:
+                    src = src + 1 if src < w - 1 else src
                 # mean decay ~0.47 per half-cell row: flames reach roughly half the screen
                 d = random.random()
                 v = nxt[src] - (0 if d < 0.6 else 1 if d < 0.93 else 2)
@@ -279,7 +292,7 @@ def main():
     ap = argparse.ArgumentParser(description="ASCII fire for your terminal")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--chars", action="store_true", help="draw with symbols instead of color blocks")
-    ap.add_argument("--wind", type=float, default=0.0, help="-1..1, lean of the flames")
+    ap.add_argument("--wind", type=float, default=0.0, help="-1..1, lean of the flames (positive leans left)")
     ap.add_argument("--coarse", action="store_true", help="one pixel per terminal cell (no half-blocks)")
     ap.add_argument("--selftest", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()

@@ -1,5 +1,7 @@
 # ASCII fire for the terminal
 
+![demo](demo.gif)
+
 Doom-style fire rendered with half-block pixels and truecolor. Pure python3 stdlib
 (curses-free): no dependencies, nothing to install.
 
@@ -22,7 +24,7 @@ python3 /path/to/fire.py
 | `--fps 45` | frame rate (default 30, kitty handles 60+ fine) |
 | `--chars` | draw with symbols ` .:-=+~*#%@` instead of color blocks |
 | `--coarse` | one pixel per terminal cell (no half-blocks), bigger and chunkier |
-| `--wind 0.6` | flame lean, from -1 to 1 |
+| `--wind 0.6` | flame lean, from -1 to 1 (positive leans left) |
 
 Pixels are half a cell tall by default (half-block `U+2580`, truecolor).
 To make them even smaller, shrink the kitty font: `kitty -o font_size=8 python3 fire.py`.
